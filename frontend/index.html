@@ -1,0 +1,36 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCity Traffic Management</title>
+</head>
+
+<body>
+
+    <h1>SmartCity Traffic Management System</h1>
+
+    <p>Intelligent Traffic Management and Route Optimization</p>
+
+    <h2>Backend Connection</h2>
+
+    <div id="status">Checking connection...</div>
+
+    <script>
+        fetch("/api/dashboard")
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("status").innerHTML =
+                    "Backend Connected Successfully!<br>" +
+                    "Total Locations: " + data.total_locations + "<br>" +
+                    "Total Roads: " + data.total_roads;
+            })
+            .catch(error => {
+                document.getElementById("status").innerText =
+                    "Backend Connection Failed!";
+            });
+    </script>
+
+</body>
+</html>

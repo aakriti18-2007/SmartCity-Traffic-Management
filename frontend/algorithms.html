@@ -1,0 +1,372 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCity | Algorithms</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        .algorithm-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 22px;
+        }
+
+        .algorithm-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 22px;
+            border-radius: 14px;
+        }
+
+        .algorithm-card h3 {
+            margin-bottom: 10px;
+        }
+
+        .algorithm-card p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+            min-height: 45px;
+        }
+
+        .algorithm-card button {
+            margin-top: 18px;
+        }
+
+        .result-panel {
+            margin-top: 25px;
+            display: none;
+        }
+
+        .result-output {
+            background: #080d18;
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-top: 15px;
+            overflow-x: auto;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            color: #38bdf8;
+            font-size: 13px;
+        }
+
+        .algorithm-input {
+            margin-top: 20px;
+        }
+
+        @media(max-width: 750px) {
+            .algorithm-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="logo">Smart<span>City.</span></div>
+
+        <p class="nav-label">MAIN MENU</p>
+
+        <a href="/dashboard" class="nav-link">
+            <i class="fa-solid fa-chart-pie"></i> Dashboard
+        </a>
+
+        <a href="/map" class="nav-link">
+            <i class="fa-solid fa-map-location-dot"></i> Traffic Map
+        </a>
+
+        <a href="/routes" class="nav-link">
+            <i class="fa-solid fa-route"></i> Route Optimization
+        </a>
+
+        <p class="nav-label">ANALYSIS</p>
+
+        <a href="/algorithms" class="nav-link active">
+            <i class="fa-solid fa-diagram-project"></i> Algorithms
+        </a>
+
+        <a href="/analytics" class="nav-link">
+            <i class="fa-solid fa-chart-line"></i> Analytics
+        </a>
+
+        <p class="nav-label">SYSTEM</p>
+
+        <a href="/admin" class="nav-link">
+            <i class="fa-solid fa-gear"></i> Admin Panel
+        </a>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">DAA Algorithm Center</h1>
+                <p class="page-subtitle">
+                    Execute and explore six graph algorithms
+                </p>
+            </div>
+
+            <div class="status">
+                <i class="fa-solid fa-circle"></i> Algorithms Ready
+            </div>
+        </header>
+
+        <section class="content-card">
+            <h2 class="card-heading">
+                <i class="fa-solid fa-code"></i> Select Starting Location
+            </h2>
+
+            <select id="startLocation" class="form-control">
+                <option value="">Loading locations...</option>
+            </select>
+
+            <p class="page-subtitle">
+                BFS and DFS use this starting location.
+                Other algorithms analyze the city road network.
+            </p>
+        </section>
+
+        <section class="algorithm-grid">
+
+            <div class="algorithm-card">
+                <h3><i class="fa-solid fa-layer-group"></i> BFS</h3>
+                <p>
+                    Breadth First Search explores neighboring locations
+                    level by level using a queue.
+                </p>
+                <button class="primary-btn" onclick="runAlgorithm('bfs')">
+                    Run BFS
+                </button>
+            </div>
+
+            <div class="algorithm-card">
+                <h3><i class="fa-solid fa-diagram-project"></i> DFS</h3>
+                <p>
+                    Depth First Search explores one path deeply before
+                    backtracking.
+                </p>
+                <button class="primary-btn" onclick="runAlgorithm('dfs')">
+                    Run DFS
+                </button>
+            </div>
+
+            <div class="algorithm-card">
+                <h3><i class="fa-solid fa-route"></i> Dijkstra</h3>
+                <p>
+                    Finds the shortest path between two locations
+                    based on distance.
+                </p>
+
+                <div class="algorithm-input">
+                    <label>Destination</label>
+                    <select id="dijkstraDestination" class="form-control">
+                        <option value="">Select destination</option>
+                    </select>
+                </div>
+
+                <button class="primary-btn"
+                        onclick="runAlgorithm('dijkstra')">
+                    Run Dijkstra
+                </button>
+            </div>
+
+            <div class="algorithm-card">
+                <h3><i class="fa-solid fa-table-cells"></i> Floyd-Warshall</h3>
+                <p>
+                    Computes shortest distances between all pairs
+                    of locations.
+                </p>
+                <button class="primary-btn"
+                        onclick="runAlgorithm('floyd-warshall')">
+                    Run Floyd-Warshall
+                </button>
+            </div>
+
+            <div class="algorithm-card">
+                <h3><i class="fa-solid fa-network-wired"></i> Prim's MST</h3>
+                <p>
+                    Builds a Minimum Spanning Tree by selecting
+                    minimum-weight connecting edges.
+                </p>
+                <button class="primary-btn"
+                        onclick="runAlgorithm('prim')">
+                    Run Prim
+                </button>
+            </div>
+
+            <div class="algorithm-card">
+                <h3><i class="fa-solid fa-share-nodes"></i> Kruskal's MST</h3>
+                <p>
+                    Builds a Minimum Spanning Tree by sorting edges
+                    and avoiding cycles.
+                </p>
+                <button class="primary-btn"
+                        onclick="runAlgorithm('kruskal')">
+                    Run Kruskal
+                </button>
+            </div>
+
+        </section>
+
+        <section class="content-card result-panel" id="resultPanel">
+
+            <h2 class="card-heading" id="resultTitle">
+                Algorithm Result
+            </h2>
+
+            <div class="result-output" id="resultOutput"></div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+    const startSelect = document.getElementById("startLocation");
+    const destinationSelect =
+        document.getElementById("dijkstraDestination");
+
+    const resultPanel = document.getElementById("resultPanel");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultOutput = document.getElementById("resultOutput");
+
+    async function loadLocations() {
+        try {
+            const response = await fetch("/api/locations");
+            const locations = await response.json();
+
+            startSelect.innerHTML = "";
+            destinationSelect.innerHTML =
+                '<option value="">Select destination</option>';
+
+            locations.forEach(location => {
+                startSelect.add(new Option(location, location));
+                destinationSelect.add(new Option(location, location));
+            });
+
+        } catch (error) {
+            startSelect.innerHTML =
+                '<option value="">Unable to load locations</option>';
+        }
+    }
+
+    async function runAlgorithm(algorithm) {
+
+        let url = "/api/" + algorithm;
+        let options = { method: "GET" };
+
+        if (algorithm === "bfs" || algorithm === "dfs") {
+
+            if (!startSelect.value) {
+                alert("Please select a starting location.");
+                return;
+            }
+
+            url = "/api/" + algorithm;
+
+            options = {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    start: startSelect.value
+                })
+            };
+        }
+
+        if (algorithm === "dijkstra") {
+
+            if (!startSelect.value || !destinationSelect.value) {
+                alert("Please select start and destination.");
+                return;
+            }
+
+            if (startSelect.value === destinationSelect.value) {
+                alert("Choose two different locations.");
+                return;
+            }
+
+            options = {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    start: startSelect.value,
+                    destination: destinationSelect.value,
+                    weight_type: "distance"
+                })
+            };
+        }
+
+        resultPanel.style.display = "block";
+        resultTitle.textContent = algorithm.toUpperCase() + " Result";
+        resultOutput.textContent = "Running algorithm...";
+
+        try {
+            const response = await fetch(url, options);
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Algorithm failed");
+            }
+
+            if (algorithm === "bfs" || algorithm === "dfs") {
+                resultOutput.textContent =
+                    "Traversal Order:\n" + data.result.join(" → ");
+            }
+
+            else if (algorithm === "dijkstra") {
+                resultOutput.textContent =
+                    "Shortest Path:\n" + data.path.join(" → ") +
+                    "\n\nTotal Distance: " + data.total_cost + " km";
+            }
+
+            else if (algorithm === "floyd-warshall") {
+                resultOutput.textContent =
+                    JSON.stringify(data, null, 2);
+            }
+
+            else if (algorithm === "prim" ||
+                     algorithm === "kruskal") {
+
+                if (!data) {
+                    resultOutput.textContent =
+                        "MST could not be generated. Check network connectivity.";
+                } else {
+                    resultOutput.textContent =
+                        "Selected MST Edges:\n" +
+                        data.edges.map(edge =>
+                            edge.source + " → " +
+                            edge.destination + " (" +
+                            edge.weight + " km)"
+                        ).join("\n") +
+                        "\n\nTotal MST Cost: " +
+                        data.total_cost + " km";
+                }
+            }
+
+        } catch (error) {
+            resultOutput.textContent = "Error: " + error.message;
+        }
+    }
+
+    loadLocations();
+</script>
+
+</body>
+</html>

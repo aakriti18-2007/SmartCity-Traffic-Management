@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCity | Dashboard</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="logo">Smart<span>City.</span></div>
+
+        <p class="nav-label">MAIN MENU</p>
+
+        <a href="/dashboard" class="nav-link active">
+            <i class="fa-solid fa-chart-pie"></i> Dashboard
+        </a>
+
+        <a href="/map" class="nav-link">
+            <i class="fa-solid fa-map-location-dot"></i> Traffic Map
+        </a>
+
+        <a href="/routes" class="nav-link">
+            <i class="fa-solid fa-route"></i> Route Optimization
+        </a>
+
+        <p class="nav-label">ANALYSIS</p>
+
+        <a href="/algorithms" class="nav-link">
+            <i class="fa-solid fa-diagram-project"></i> Algorithms
+        </a>
+
+        <a href="/analytics" class="nav-link">
+            <i class="fa-solid fa-chart-line"></i> Analytics
+        </a>
+
+        <p class="nav-label">SYSTEM</p>
+
+        <a href="/admin" class="nav-link">
+            <i class="fa-solid fa-gear"></i> Admin Panel
+        </a>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">Traffic Dashboard</h1>
+                <p class="page-subtitle">
+                    Real-time overview of the Smart City road network
+                </p>
+            </div>
+
+            <div class="status">
+                <i class="fa-solid fa-circle"></i> System Online
+            </div>
+        </header>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <h3><i class="fa-solid fa-location-dot"></i> Total Locations</h3>
+                <div class="value" id="totalLocations">--</div>
+                <p class="description">Connected city locations</p>
+            </div>
+
+            <div class="stat-card">
+                <h3><i class="fa-solid fa-road"></i> Total Roads</h3>
+                <div class="value" id="totalRoads">--</div>
+                <p class="description">Available road connections</p>
+            </div>
+
+            <div class="stat-card">
+                <h3><i class="fa-solid fa-gauge-high"></i> Average Traffic</h3>
+                <div class="value" id="averageTraffic">--</div>
+                <p class="description">Traffic intensity level</p>
+            </div>
+
+            <div class="stat-card">
+                <h3><i class="fa-solid fa-triangle-exclamation"></i> Congested Roads</h3>
+                <div class="value" id="congestedRoads">--</div>
+                <p class="description">High traffic roads</p>
+            </div>
+
+        </section>
+
+        <section class="content-grid">
+
+            <div class="content-card">
+                <h2 class="card-heading">
+                    <i class="fa-solid fa-city"></i> City Network Overview
+                </h2>
+
+                <p class="page-subtitle">
+                    Monitor connected locations and road infrastructure.
+                </p>
+
+                <br>
+
+                <a href="/map" class="primary-btn">
+                    Explore Traffic Map
+                </a>
+            </div>
+
+            <div class="content-card">
+                <h2 class="card-heading">
+                    <i class="fa-solid fa-bolt"></i> Quick Actions
+                </h2>
+
+                <p class="page-subtitle">
+                    Access the main system features.
+                </p>
+
+                <br>
+
+                <a href="/routes" class="nav-link">
+                    <i class="fa-solid fa-route"></i> Find Best Route
+                </a>
+
+                <a href="/algorithms" class="nav-link">
+                    <i class="fa-solid fa-code"></i> Explore Algorithms
+                </a>
+
+                <a href="/analytics" class="nav-link">
+                    <i class="fa-solid fa-chart-column"></i> View Analytics
+                </a>
+            </div>
+
+        </section>
+
+        <br>
+
+        <div class="content-card">
+            <h2 class="card-heading">About the Traffic System</h2>
+            <p class="page-subtitle">
+                SmartCity uses graph algorithms including BFS, DFS,
+                Dijkstra, Floyd-Warshall, Prim and Kruskal to analyze
+                road connectivity, optimize routes and support traffic
+                management decisions.
+            </p>
+            <br>
+            <p class="page-subtitle">
+                Note: Traffic values and road data are simulated for
+                academic demonstration.
+            </p>
+        </div>
+
+    </main>
+
+</div>
+
+<script src="/static/js/main.js"></script>
+
+</body>
+</html>

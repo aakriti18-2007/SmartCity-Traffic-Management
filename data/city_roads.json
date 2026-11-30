@@ -1,0 +1,86 @@
+{
+    "locations": [
+        "City Center",
+        "Airport",
+        "Railway Station",
+        "University",
+        "Hospital",
+        "Shopping Mall",
+        "Bus Terminal",
+        "Tech Park"
+    ],
+    "roads": [
+        {
+            "source": "City Center",
+            "destination": "Airport",
+            "distance": 12,
+            "traffic": 3
+        },
+        {
+            "source": "City Center",
+            "destination": "Railway Station",
+            "distance": 5,
+            "traffic": 2
+        },
+        {
+            "source": "City Center",
+            "destination": "University",
+            "distance": 8,
+            "traffic": 4
+        },
+        {
+            "source": "Railway Station",
+            "destination": "Hospital",
+            "distance": 4,
+            "traffic": 1
+        },
+        {
+            "source": "Railway Station",
+            "destination": "Shopping Mall",
+            "distance": 6,
+            "traffic": 3
+        },
+        {
+            "source": "University",
+            "destination": "Hospital",
+            "distance": 7,
+            "traffic": 2
+        },
+        {
+            "source": "University",
+            "destination": "Tech Park",
+            "distance": 5,
+            "traffic": 1
+        },
+        {
+            "source": "Airport",
+            "destination": "Bus Terminal",
+            "distance": 9,
+            "traffic": 2
+        },
+        {
+            "source": "Bus Terminal",
+            "destination": "Shopping Mall",
+            "distance": 3,
+            "traffic": 5
+        },
+        {
+            "source": "Shopping Mall",
+            "destination": "Tech Park",
+            "distance": 6,
+            "traffic": 2
+        },
+        {
+            "source": "Hospital",
+            "destination": "Tech Park",
+            "distance": 10,
+            "traffic": 3
+        },
+        {
+            "source": "Airport",
+            "destination": "Hospital",
+            "distance": 15,
+            "traffic": 2
+        }
+    ]
+}

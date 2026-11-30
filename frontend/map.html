@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCity | Traffic Map</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    
+    <style>
+        #cityMap {
+            height: 520px;
+            width: 100%;
+            border-radius: 12px;
+            margin-top: 20px;
+            z-index: 1;
+        }
+
+        .map-legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <div class="logo">Smart<span>City.</span></div>
+
+        <p class="nav-label">MAIN MENU</p>
+
+        <a href="/dashboard" class="nav-link">
+            <i class="fa-solid fa-chart-pie"></i> Dashboard
+        </a>
+
+        <a href="/map" class="nav-link active">
+            <i class="fa-solid fa-map-location-dot"></i> Traffic Map
+        </a>
+
+        <a href="/routes" class="nav-link">
+            <i class="fa-solid fa-route"></i> Route Optimization
+        </a>
+
+        <p class="nav-label">ANALYSIS</p>
+
+        <a href="/algorithms" class="nav-link">
+            <i class="fa-solid fa-diagram-project"></i> Algorithms
+        </a>
+
+        <a href="/analytics" class="nav-link">
+            <i class="fa-solid fa-chart-line"></i> Analytics
+        </a>
+
+        <p class="nav-label">SYSTEM</p>
+
+        <a href="/admin" class="nav-link">
+            <i class="fa-solid fa-gear"></i> Admin Panel
+        </a>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">Interactive Traffic Map</h1>
+                <p class="page-subtitle">
+                    Explore city locations and road connections
+                </p>
+            </div>
+
+            <div class="status">
+                <i class="fa-solid fa-circle"></i> Map Active
+            </div>
+        </header>
+
+        <div class="content-card">
+            <h2 class="card-heading">
+                <i class="fa-solid fa-map"></i> City Road Network
+            </h2>
+
+            <p class="page-subtitle">
+                Click on a marker to view location information.
+                Road colors indicate simulated traffic intensity.
+            </p>
+
+            <div id="cityMap"></div>
+
+            <div class="map-legend">
+                <div class="legend-item">
+                    <span class="legend-dot" style="background:#34d399"></span>
+                    Low Traffic
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-dot" style="background:#fbbf24"></span>
+                    Moderate Traffic
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-dot" style="background:#f87171"></span>
+                    High Traffic
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    const map = L.map("cityMap").setView([28.6139, 77.2090], 11);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    const coordinates = {
+        "City Center": [28.6139, 77.2090],
+        "Airport": [28.5562, 77.1000],
+        "Railway Station": [28.6430, 77.2197],
+        "University": [28.5355, 77.2500],
+        "Hospital": [28.6250, 77.2400],
+        "Shopping Mall": [28.5700, 77.2700],
+        "Bus Terminal": [28.6500, 77.1200],
+        "Tech Park": [28.4800, 77.0800]
+    };
+
+    function getTrafficColor(traffic) {
+        if (traffic <= 2) return "#34d399";
+        if (traffic === 3) return "#fbbf24";
+        return "#f87171";
+    }
+
+    async function loadCityMap() {
+        try {
+            const [locationsResponse, roadsResponse] = await Promise.all([
+                fetch("/api/locations"),
+                fetch("/api/roads")
+            ]);
+
+            if (!locationsResponse.ok || !roadsResponse.ok) {
+                throw new Error("Unable to load city network");
+            }
+
+            const locations = await locationsResponse.json();
+            const roads = await roadsResponse.json();
+
+            locations.forEach(location => {
+                const position = coordinates[location];
+
+                if (position) {
+                    L.marker(position)
+                        .addTo(map)
+                        .bindPopup("<b>" + location + "</b>");
+                }
+            });
+
+            roads.forEach(road => {
+                const start = coordinates[road.source];
+                const end = coordinates[road.destination];
+
+                if (start && end) {
+                    L.polyline([start, end], {
+                        color: getTrafficColor(road.traffic),
+                        weight: 5,
+                        opacity: 0.85
+                    })
+                    .addTo(map)
+                    .bindPopup(
+                        "<b>" + road.source + " → " +
+                        road.destination + "</b><br>" +
+                        "Distance: " + road.distance + " km<br>" +
+                        "Traffic Level: " + road.traffic + "/5"
+                    );
+                }
+            });
+
+        } catch (error) {
+            console.error("Map loading error:", error);
+        }
+    }
+
+    loadCityMap();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,800 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | SmartCity</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .admin-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 24px;
+        }
+
+        .admin-card h2 {
+            font-size: 17px;
+            margin-bottom: 20px;
+        }
+
+        .admin-card label {
+            display: block;
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 13px;
+        }
+
+        .admin-card .form-control {
+            margin-bottom: 5px;
+        }
+
+        .admin-card select option {
+            background: var(--panel);
+        }
+
+        .message {
+            margin-top: 15px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .success-message {
+            color: #34d399;
+        }
+
+        .error-message {
+            color: #fb7185;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .traffic-badge {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .low {
+            background: #12352e;
+            color: #34d399;
+        }
+
+        .medium {
+            background: #40351c;
+            color: #fbbf24;
+        }
+
+        .high {
+            background: #451f2b;
+            color: #fb7185;
+        }
+
+        .admin-note {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 20px;
+        }
+
+        @media(max-width: 900px) {
+            .admin-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <i class="fa-solid fa-city"></i>
+            Smart<span>City</span>
+        </div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <a href="/dashboard" class="nav-link">
+            <i class="fa-solid fa-house"></i> Dashboard
+        </a>
+
+        <a href="/map" class="nav-link">
+            <i class="fa-solid fa-map-location-dot"></i> Traffic Map
+        </a>
+
+        <a href="/routes" class="nav-link">
+            <i class="fa-solid fa-route"></i> Route Optimization
+        </a>
+
+        <a href="/algorithms" class="nav-link">
+            <i class="fa-solid fa-diagram-project"></i> Algorithms
+        </a>
+
+        <a href="/analytics" class="nav-link">
+            <i class="fa-solid fa-chart-line"></i> Analytics
+        </a>
+
+        <div class="nav-label">MANAGEMENT</div>
+
+        <a href="/admin" class="nav-link active">
+            <i class="fa-solid fa-gear"></i> Admin Panel
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <div class="topbar">
+
+            <div>
+                <h1 class="page-title">Admin Panel</h1>
+
+                <p class="page-subtitle">
+                    Manage city roads and monitor traffic conditions
+                </p>
+            </div>
+
+            <div class="status">
+                <i class="fa-solid fa-circle"></i> System Online
+            </div>
+
+        </div>
+
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <h3>Total Locations</h3>
+                <div class="value" id="locationCount">--</div>
+                <div class="description">Registered city locations</div>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Roads</h3>
+                <div class="value" id="roadCount">--</div>
+                <div class="description">Available connections</div>
+            </div>
+
+            <div class="stat-card">
+                <h3>Congested Roads</h3>
+                <div class="value" id="congestedCount">--</div>
+                <div class="description">Traffic level 4 or 5</div>
+            </div>
+
+            <div class="stat-card">
+                <h3>Average Traffic</h3>
+                <div class="value" id="averageTraffic">--</div>
+                <div class="description">Out of 5</div>
+            </div>
+
+        </section>
+
+
+        <!-- MANAGEMENT FORMS -->
+        <section class="admin-grid">
+
+            <!-- ADD ROAD -->
+            <div class="admin-card">
+
+                <h2>
+                    <i class="fa-solid fa-road"></i>
+                    Add New Road
+                </h2>
+
+                <form id="addRoadForm">
+
+                    <label for="source">Source Location</label>
+
+                    <select id="source" class="form-control" required>
+                        <option value="">Select source</option>
+                    </select>
+
+
+                    <label for="destination">Destination Location</label>
+
+                    <select id="destination" class="form-control" required>
+                        <option value="">Select destination</option>
+                    </select>
+
+
+                    <label for="distance">Distance (km)</label>
+
+                    <input
+                        type="number"
+                        id="distance"
+                        class="form-control"
+                        min="0.1"
+                        step="0.1"
+                        placeholder="Enter distance"
+                        required
+                    >
+
+
+                    <label for="traffic">Traffic Level</label>
+
+                    <select id="traffic" class="form-control" required>
+                        <option value="1">1 - Very Low</option>
+                        <option value="2">2 - Low</option>
+                        <option value="3" selected>3 - Moderate</option>
+                        <option value="4">4 - High</option>
+                        <option value="5">5 - Very High</option>
+                    </select>
+
+
+                    <button type="submit" class="primary-btn"
+                            style="margin-top:15px">
+
+                        <i class="fa-solid fa-plus"></i>
+                        Add Road
+
+                    </button>
+
+                    <div id="addMessage" class="message"></div>
+
+                </form>
+
+            </div>
+
+
+            <!-- UPDATE TRAFFIC -->
+            <div class="admin-card">
+
+                <h2>
+                    <i class="fa-solid fa-traffic-light"></i>
+                    Update Road Traffic
+                </h2>
+
+                <form id="updateTrafficForm">
+
+                    <label for="roadSelect">Select Road</label>
+
+                    <select id="roadSelect" class="form-control" required>
+                        <option value="">Select a road</option>
+                    </select>
+
+
+                    <label for="newTraffic">New Traffic Level</label>
+
+                    <select id="newTraffic" class="form-control" required>
+                        <option value="1">1 - Very Low</option>
+                        <option value="2">2 - Low</option>
+                        <option value="3">3 - Moderate</option>
+                        <option value="4">4 - High</option>
+                        <option value="5">5 - Very High</option>
+                    </select>
+
+
+                    <button type="submit" class="primary-btn"
+                            style="margin-top:15px">
+
+                        <i class="fa-solid fa-rotate"></i>
+                        Update Traffic
+
+                    </button>
+
+                    <div id="updateMessage" class="message"></div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+
+        <!-- ROAD MANAGEMENT TABLE -->
+        <section class="content-card">
+
+            <h2 class="card-heading">
+                <i class="fa-solid fa-list"></i>
+                City Road Management
+            </h2>
+
+            <div class="table-wrapper">
+
+                <table class="table">
+
+                    <thead>
+                        <tr>
+                            <th>Source</th>
+                            <th>Destination</th>
+                            <th>Distance</th>
+                            <th>Traffic</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="adminRoadTable">
+
+                        <tr>
+                            <td colspan="5">Loading road data...</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <p class="admin-note">
+            <i class="fa-solid fa-circle-info"></i>
+            Road and traffic changes are saved in the city data JSON file.
+            This is a demonstration admin panel without login authentication.
+        </p>
+
+    </main>
+
+</div>
+
+
+<script>
+
+// ==========================================
+// GLOBAL DATA
+// ==========================================
+
+let locations = [];
+let roads = [];
+
+
+// ==========================================
+// LOAD ADMIN DATA
+// ==========================================
+
+async function loadAdminData() {
+
+    try {
+
+        const [
+            dashboardResponse,
+            locationsResponse,
+            roadsResponse
+        ] = await Promise.all([
+
+            fetch("/api/dashboard"),
+            fetch("/api/locations"),
+            fetch("/api/roads")
+
+        ]);
+
+        if (
+            !dashboardResponse.ok ||
+            !locationsResponse.ok ||
+            !roadsResponse.ok
+        ) {
+
+            throw new Error("Unable to load admin data");
+
+        }
+
+
+        const dashboard = await dashboardResponse.json();
+
+        locations = await locationsResponse.json();
+
+        roads = await roadsResponse.json();
+
+
+        // UPDATE STATISTICS
+
+        document.getElementById("locationCount").textContent =
+            dashboard.total_locations;
+
+        document.getElementById("roadCount").textContent =
+            dashboard.total_roads;
+
+        document.getElementById("congestedCount").textContent =
+            dashboard.congested_roads;
+
+        document.getElementById("averageTraffic").textContent =
+            dashboard.average_traffic + " / 5";
+
+
+        // LOCATION DROPDOWNS
+
+        const sourceSelect = document.getElementById("source");
+
+        const destinationSelect =
+            document.getElementById("destination");
+
+
+        sourceSelect.innerHTML =
+            '<option value="">Select source</option>';
+
+        destinationSelect.innerHTML =
+            '<option value="">Select destination</option>';
+
+
+        locations.forEach(location => {
+
+            const sourceOption = document.createElement("option");
+
+            sourceOption.value = location;
+            sourceOption.textContent = location;
+
+            sourceSelect.appendChild(sourceOption);
+
+
+            const destinationOption =
+                document.createElement("option");
+
+            destinationOption.value = location;
+            destinationOption.textContent = location;
+
+            destinationSelect.appendChild(destinationOption);
+
+        });
+
+
+        // ROAD DROPDOWN
+
+        const roadSelect = document.getElementById("roadSelect");
+
+        roadSelect.innerHTML =
+            '<option value="">Select a road</option>';
+
+
+        roads.forEach((road, index) => {
+
+            const option = document.createElement("option");
+
+            option.value = index;
+
+            option.textContent =
+                road.source + " → " + road.destination;
+
+            roadSelect.appendChild(option);
+
+        });
+
+
+        // RENDER TABLE
+
+        renderRoadTable();
+
+
+    } catch (error) {
+
+        console.error("Admin error:", error);
+
+        document.getElementById("adminRoadTable").innerHTML =
+            '<tr><td colspan="5">Unable to load data. Check your backend.</td></tr>';
+
+    }
+
+}
+
+
+// ==========================================
+// RENDER ROAD TABLE
+// ==========================================
+
+function renderRoadTable() {
+
+    const table = document.getElementById("adminRoadTable");
+
+    table.innerHTML = "";
+
+
+    roads.forEach(road => {
+
+        let status = "Low";
+
+        let badgeClass = "low";
+
+
+        if (road.traffic === 3) {
+
+            status = "Moderate";
+
+            badgeClass = "medium";
+
+        }
+
+
+        if (road.traffic >= 4) {
+
+            status = "Congested";
+
+            badgeClass = "high";
+
+        }
+
+
+        const row = document.createElement("tr");
+
+
+        const values = [
+
+            road.source,
+
+            road.destination,
+
+            road.distance + " km",
+
+            road.traffic + " / 5"
+
+        ];
+
+
+        values.forEach(value => {
+
+            const cell = document.createElement("td");
+
+            cell.textContent = value;
+
+            row.appendChild(cell);
+
+        });
+
+
+        const statusCell = document.createElement("td");
+
+        const badge = document.createElement("span");
+
+        badge.className = "traffic-badge " + badgeClass;
+
+        badge.textContent = status;
+
+        statusCell.appendChild(badge);
+
+        row.appendChild(statusCell);
+
+        table.appendChild(row);
+
+    });
+
+}
+
+
+// ==========================================
+// SHOW MESSAGE
+// ==========================================
+
+function showMessage(elementId, message, success) {
+
+    const element = document.getElementById(elementId);
+
+    element.textContent = message;
+
+    element.className = success
+        ? "message success-message"
+        : "message error-message";
+
+}
+
+
+// ==========================================
+// ADD NEW ROAD
+// ==========================================
+
+document.getElementById("addRoadForm").addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+
+        const source =
+            document.getElementById("source").value;
+
+        const destination =
+            document.getElementById("destination").value;
+
+        const distance =
+            Number(document.getElementById("distance").value);
+
+        const traffic =
+            Number(document.getElementById("traffic").value);
+
+
+        if (source === destination) {
+
+            showMessage(
+                "addMessage",
+                "Source and destination must be different.",
+                false
+            );
+
+            return;
+
+        }
+
+
+        try {
+
+            const response = await fetch("/api/roads", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    source: source,
+
+                    destination: destination,
+
+                    distance: distance,
+
+                    traffic: traffic
+
+                })
+
+            });
+
+
+            const result = await response.json();
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    result.error || "Unable to add road"
+                );
+
+            }
+
+
+            showMessage(
+                "addMessage",
+                "Road added successfully!",
+                true
+            );
+
+
+            document.getElementById("addRoadForm").reset();
+
+
+            await loadAdminData();
+
+
+        } catch (error) {
+
+            showMessage(
+                "addMessage",
+                error.message,
+                false
+            );
+
+        }
+
+    }
+);
+
+
+// ==========================================
+// UPDATE TRAFFIC
+// ==========================================
+
+document.getElementById("updateTrafficForm").addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+
+        const roadIndex =
+            document.getElementById("roadSelect").value;
+
+
+        if (roadIndex === "") {
+
+            showMessage(
+                "updateMessage",
+                "Please select a road.",
+                false
+            );
+
+            return;
+
+        }
+
+
+        const road = roads[Number(roadIndex)];
+
+
+        const traffic = Number(
+            document.getElementById("newTraffic").value
+        );
+
+
+        try {
+
+            const response = await fetch("/api/traffic", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    source: road.source,
+
+                    destination: road.destination,
+
+                    traffic: traffic
+
+                })
+
+            });
+
+
+            const result = await response.json();
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    result.error || "Traffic update failed"
+                );
+
+            }
+
+
+            showMessage(
+                "updateMessage",
+                "Traffic updated successfully!",
+                true
+            );
+
+
+            await loadAdminData();
+
+
+        } catch (error) {
+
+            showMessage(
+                "updateMessage",
+                error.message,
+                false
+            );
+
+        }
+
+    }
+);
+
+
+// ==========================================
+// INITIALIZE ADMIN PANEL
+// ==========================================
+
+document.addEventListener(
+    "DOMContentLoaded",
+    loadAdminData
+);
+
+</script>
+
+</body>
+</html>

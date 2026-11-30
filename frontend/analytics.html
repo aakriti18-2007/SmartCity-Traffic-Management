@@ -1,0 +1,625 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Analytics | SmartCity</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 22px;
+        }
+
+        .chart-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 22px;
+            min-height: 340px;
+        }
+
+        .chart-card h3 {
+            font-size: 16px;
+            margin-bottom: 22px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 260px;
+        }
+
+        .analytics-note {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 20px;
+        }
+
+        .traffic-table {
+            margin-top: 22px;
+            overflow-x: auto;
+        }
+
+        .traffic-badge {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .low { background: #12352e; color: #34d399; }
+        .medium { background: #40351c; color: #fbbf24; }
+        .high { background: #451f2b; color: #fb7185; }
+
+        @media(max-width: 900px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <i class="fa-solid fa-city"></i>
+            Smart<span>City</span>
+        </div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <a href="/dashboard" class="nav-link">
+            <i class="fa-solid fa-house"></i> Dashboard
+        </a>
+
+        <a href="/map" class="nav-link">
+            <i class="fa-solid fa-map-location-dot"></i> Traffic Map
+        </a>
+
+        <a href="/routes" class="nav-link">
+            <i class="fa-solid fa-route"></i> Route Optimization
+        </a>
+
+        <a href="/algorithms" class="nav-link">
+            <i class="fa-solid fa-diagram-project"></i> Algorithms
+        </a>
+
+        <a href="/analytics" class="nav-link active">
+            <i class="fa-solid fa-chart-line"></i> Analytics
+        </a>
+
+        <div class="nav-label">MANAGEMENT</div>
+
+        <a href="/admin" class="nav-link">
+            <i class="fa-solid fa-gear"></i> Admin Panel
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1 class="page-title">Traffic Analytics</h1>
+                <p class="page-subtitle">
+                    Analyze road traffic, congestion and network performance
+                </p>
+            </div>
+
+            <div class="status">
+                <i class="fa-solid fa-circle"></i> System Online
+            </div>
+        </div>
+
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <h3>Total Roads</h3>
+                <div class="value" id="totalRoads">--</div>
+                <div class="description">Connected road network</div>
+            </div>
+
+            <div class="stat-card">
+                <h3>Average Traffic</h3>
+                <div class="value" id="averageTraffic">--</div>
+                <div class="description">Traffic level out of 5</div>
+            </div>
+
+            <div class="stat-card">
+                <h3>High Traffic Roads</h3>
+                <div class="value" id="highTraffic">--</div>
+                <div class="description">Traffic level 4 or 5</div>
+            </div>
+
+            <div class="stat-card">
+                <h3>Low Traffic Roads</h3>
+                <div class="value" id="lowTraffic">--</div>
+                <div class="description">Traffic level 1 or 2</div>
+            </div>
+
+        </section>
+
+
+        <!-- CHARTS -->
+        <section class="analytics-grid">
+
+            <div class="chart-card">
+                <h3>
+                    <i class="fa-solid fa-chart-column"></i>
+                    Road-wise Traffic Levels
+                </h3>
+
+                <div class="chart-container">
+                    <canvas id="roadTrafficChart"></canvas>
+                </div>
+            </div>
+
+
+            <div class="chart-card">
+                <h3>
+                    <i class="fa-solid fa-chart-pie"></i>
+                    Traffic Distribution
+                </h3>
+
+                <div class="chart-container">
+                    <canvas id="trafficDistributionChart"></canvas>
+                </div>
+            </div>
+
+
+            <div class="chart-card">
+                <h3>
+                    <i class="fa-solid fa-chart-bar"></i>
+                    Traffic Level Frequency
+                </h3>
+
+                <div class="chart-container">
+                    <canvas id="trafficFrequencyChart"></canvas>
+                </div>
+            </div>
+
+
+            <div class="chart-card">
+                <h3>
+                    <i class="fa-solid fa-gauge-high"></i>
+                    Network Performance</h3>
+
+                <div class="chart-container">
+                    <canvas id="networkChart"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- ROAD DETAILS -->
+        <section class="content-card traffic-table">
+
+            <h2 class="card-heading">
+                <i class="fa-solid fa-road"></i>
+                Road Traffic Details
+            </h2>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Source</th>
+                        <th>Destination</th>
+                        <th>Distance</th>
+                        <th>Traffic Level</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="roadTableBody">
+                    <tr>
+                        <td colspan="5">Loading road data...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </section>
+
+
+        <p class="analytics-note">
+            <i class="fa-solid fa-circle-info"></i>
+            This project uses simulated city traffic data for algorithm
+            analysis and demonstration. It does not represent live traffic.
+        </p>
+
+    </main>
+
+</div>
+
+
+<script>
+
+let roadTrafficChart;
+let trafficDistributionChart;
+let trafficFrequencyChart;
+let networkChart;
+
+
+async function loadAnalytics() {
+
+    try {
+
+        const [dashboardResponse, roadsResponse] = await Promise.all([
+            fetch("/api/dashboard"),
+            fetch("/api/roads")
+        ]);
+
+        if (!dashboardResponse.ok || !roadsResponse.ok) {
+            throw new Error("Unable to fetch analytics data");
+        }
+
+        const dashboard = await dashboardResponse.json();
+        const roads = await roadsResponse.json();
+
+
+        // CALCULATE STATISTICS
+
+        const trafficLevels = roads.map(road => road.traffic);
+
+        const highTraffic = roads.filter(
+            road => road.traffic >= 4
+        ).length;
+
+        const lowTraffic = roads.filter(
+            road => road.traffic <= 2
+        ).length;
+
+        const mediumTraffic = roads.filter(
+            road => road.traffic === 3
+        ).length;
+
+
+        // UPDATE STAT CARDS
+
+        document.getElementById("totalRoads").textContent =
+            dashboard.total_roads;
+
+        document.getElementById("averageTraffic").textContent =
+            dashboard.average_traffic + " / 5";
+
+        document.getElementById("highTraffic").textContent =
+            highTraffic;
+
+        document.getElementById("lowTraffic").textContent =
+            lowTraffic;
+
+
+        // ROAD-WISE TRAFFIC CHART
+
+        const roadLabels = roads.map(
+            road => road.source + " - " + road.destination
+        );
+
+        const roadValues = roads.map(
+            road => road.traffic
+        );
+
+        if (roadTrafficChart) roadTrafficChart.destroy();
+
+        roadTrafficChart = new Chart(
+            document.getElementById("roadTrafficChart"),
+            {
+                type: "bar",
+
+                data: {
+                    labels: roadLabels,
+
+                    datasets: [{
+                        label: "Traffic Level",
+                        data: roadValues,
+                        backgroundColor: "#38bdf8",
+                        borderRadius: 6
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 5,
+                            ticks: { color: "#94a3b8" },
+                            grid: { color: "#26344b" }
+                        },
+
+                        x: {
+                            ticks: {
+                                color: "#94a3b8",
+                                maxRotation: 45,
+                                minRotation: 30
+                            },
+                            grid: { display: false }
+                        }
+                    },
+
+                    plugins: {
+                        legend: {
+                            labels: { color: "#f1f5f9" }
+                        }
+                    }
+                }
+            }
+        );
+
+
+        // TRAFFIC DISTRIBUTION CHART
+
+        if (trafficDistributionChart) {
+            trafficDistributionChart.destroy();
+        }
+
+        trafficDistributionChart = new Chart(
+            document.getElementById("trafficDistributionChart"),
+            {
+                type: "doughnut",
+
+                data: {
+                    labels: [
+                        "Low Traffic",
+                        "Medium Traffic",
+                        "High Traffic"
+                    ],
+
+                    datasets: [{
+                        data: [
+                            lowTraffic,
+                            mediumTraffic,
+                            highTraffic
+                        ],
+
+                        backgroundColor: [
+                            "#34d399",
+                            "#fbbf24",
+                            "#fb7185"
+                        ],
+
+                        borderWidth: 0
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            position: "bottom",
+                            labels: {
+                                color: "#f1f5f9",
+                                padding: 20
+                            }
+                        }
+                    }
+                }
+            }
+        );
+
+
+        // TRAFFIC FREQUENCY CHART
+
+        const frequency = [1, 2, 3, 4, 5].map(
+            level => trafficLevels.filter(
+                traffic => traffic === level
+            ).length
+        );
+
+        if (trafficFrequencyChart) {
+            trafficFrequencyChart.destroy();
+        }
+
+        trafficFrequencyChart = new Chart(
+            document.getElementById("trafficFrequencyChart"),
+            {
+                type: "bar",
+
+                data: {
+                    labels: [
+                        "Level 1",
+                        "Level 2",
+                        "Level 3",
+                        "Level 4",
+                        "Level 5"
+                    ],
+
+                    datasets: [{
+                        label: "Number of Roads",
+                        data: frequency,
+                        backgroundColor: "#818cf8",
+                        borderRadius: 6
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: "#94a3b8",
+                                precision: 0
+                            },
+                            grid: { color: "#26344b" }
+                        },
+
+                        x: {
+                            ticks: { color: "#94a3b8" },
+                            grid: { display: false }
+                        }
+                    },
+
+                    plugins: {
+                        legend: {
+                            labels: { color: "#f1f5f9" }
+                        }
+                    }
+                }
+            }
+        );
+
+
+        // NETWORK PERFORMANCE CHART
+
+        if (networkChart) networkChart.destroy();
+
+        networkChart = new Chart(
+            document.getElementById("networkChart"),
+            {
+                type: "radar",
+
+                data: {
+                    labels: [
+                        "Low Traffic",
+                        "Medium Traffic",
+                        "High Traffic",
+                        "Road Connectivity"
+                    ],
+
+                    datasets: [{
+                        label: "Network Indicators",
+
+                        data: [
+                            roads.length
+                                ? (lowTraffic / roads.length) * 100 : 0,
+
+                            roads.length
+                                ? (mediumTraffic / roads.length) * 100 : 0,
+
+                            roads.length
+                                ? (highTraffic / roads.length) * 100 : 0,
+
+                            dashboard.total_locations
+                                ? (roads.length / dashboard.total_locations) * 100
+                                : 0
+                        ],
+
+                        backgroundColor: "rgba(56, 189, 248, 0.2)",
+                        borderColor: "#38bdf8",
+                        pointBackgroundColor: "#38bdf8"
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 150,
+
+                            ticks: {
+                                color: "#94a3b8",
+                                backdropColor: "transparent"
+                            },
+
+                            grid: { color: "#26344b" },
+
+                            pointLabels: {
+                                color: "#f1f5f9"
+                            }
+                        }
+                    },
+
+                    plugins: {
+                        legend: {
+                            labels: { color: "#f1f5f9" }
+                        }
+                    }
+                }
+            }
+        );
+
+
+        // ROAD DETAILS TABLE
+
+        const tableBody = document.getElementById("roadTableBody");
+
+        tableBody.innerHTML = "";
+
+        roads.forEach(road => {
+
+            let status = "Low";
+            let badgeClass = "low";
+
+            if (road.traffic === 3) {
+                status = "Moderate";
+                badgeClass = "medium";
+            }
+
+            if (road.traffic >= 4) {
+                status = "Congested";
+                badgeClass = "high";
+            }
+
+            const row = document.createElement("tr");
+
+            [
+                road.source,
+                road.destination,
+                road.distance + " km",
+                road.traffic + " / 5"
+            ].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            const statusCell = document.createElement("td");
+            const badge = document.createElement("span");
+
+            badge.className = "traffic-badge " + badgeClass;
+            badge.textContent = status;
+
+            statusCell.appendChild(badge);
+            row.appendChild(statusCell);
+
+            tableBody.appendChild(row);
+
+        });
+
+    } catch (error) {
+
+        console.error("Analytics Error:", error);
+
+        document.getElementById("roadTableBody").innerHTML =
+            '<tr><td colspan="5">Unable to load analytics data. Check your backend.</td></tr>';
+
+    }
+
+}
+
+
+document.addEventListener("DOMContentLoaded", loadAnalytics);
+
+</script>
+
+</body>
+</html>
